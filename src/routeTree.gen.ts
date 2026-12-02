@@ -15,6 +15,7 @@ import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PubRouteImport } from './routes/pub'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ApiPublicJobsSyncVehiclesRouteImport } from './routes/api/public/jobs/sync-vehicles'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,12 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsSyncVehiclesRoute =
+  ApiPublicJobsSyncVehiclesRouteImport.update({
+    id: '/api/public/jobs/sync-vehicles',
+    path: '/api/public/jobs/sync-vehicles',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/pub': typeof PubRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/api/public/jobs/sync-vehicles': typeof ApiPublicJobsSyncVehiclesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +70,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/pub': typeof PubRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/api/public/jobs/sync-vehicles': typeof ApiPublicJobsSyncVehiclesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,12 +80,27 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/pub': typeof PubRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/api/public/jobs/sync-vehicles': typeof ApiPublicJobsSyncVehiclesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/estoque' | '/login' | '/pub' | '/reset-password'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/estoque'
+    | '/login'
+    | '/pub'
+    | '/reset-password'
+    | '/api/public/jobs/sync-vehicles'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/estoque' | '/login' | '/pub' | '/reset-password'
+  to:
+    | '/'
+    | '/admin'
+    | '/estoque'
+    | '/login'
+    | '/pub'
+    | '/reset-password'
+    | '/api/public/jobs/sync-vehicles'
   id:
     | '__root__'
     | '/'
@@ -85,6 +109,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pub'
     | '/reset-password'
+    | '/api/public/jobs/sync-vehicles'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -94,6 +119,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PubRoute: typeof PubRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicJobsSyncVehiclesRoute: typeof ApiPublicJobsSyncVehiclesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -140,6 +166,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/sync-vehicles': {
+      id: '/api/public/jobs/sync-vehicles'
+      path: '/api/public/jobs/sync-vehicles'
+      fullPath: '/api/public/jobs/sync-vehicles'
+      preLoaderRoute: typeof ApiPublicJobsSyncVehiclesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -150,6 +183,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PubRoute: PubRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicJobsSyncVehiclesRoute: ApiPublicJobsSyncVehiclesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

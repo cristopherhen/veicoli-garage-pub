@@ -24,6 +24,7 @@ export type Database = {
           transaction_date: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -53,6 +54,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string
@@ -86,6 +88,7 @@ export type Database = {
           stock_qty: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           available?: boolean
           category: string
@@ -121,18 +124,19 @@ export type Database = {
           created_at: string
           customer_name: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           notes: string | null
           status: string
           table_number: string
           total_amount: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_name: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string | null
           status?: string
           table_number?: string
@@ -143,7 +147,7 @@ export type Database = {
           created_at?: string
           customer_name?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string | null
           status?: string
           table_number?: string
@@ -159,6 +163,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -185,6 +190,7 @@ export type Database = {
           vehicle_id: string | null
           vehicle_label: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_name: string
@@ -217,6 +223,55 @@ export type Database = {
           },
         ]
       }
+      vehicle_sync_runs: {
+        Row: {
+          created_by: string | null
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          source: string
+          source_last_update: string | null
+          started_at: string
+          status: string
+          trigger_type: string
+          vehicles_created: number
+          vehicles_found: number
+          vehicles_sold: number
+          vehicles_updated: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_by?: string | null
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          source?: string
+          source_last_update?: string | null
+          started_at?: string
+          status?: string
+          trigger_type: string
+          vehicles_created?: number
+          vehicles_found?: number
+          vehicles_sold?: number
+          vehicles_updated?: number
+        }
+        Update: {
+          created_by?: string | null
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          source?: string
+          source_last_update?: string | null
+          started_at?: string
+          status?: string
+          trigger_type?: string
+          vehicles_created?: number
+          vehicles_found?: number
+          vehicles_sold?: number
+          vehicles_updated?: number
+        }
+        Relationships: []
+      }
       vehicles: {
         Row: {
           brand: string
@@ -224,6 +279,7 @@ export type Database = {
           cost_price: number
           created_at: string
           description: string
+          external_id: string | null
           featured: boolean
           fuel: string
           id: string
@@ -233,6 +289,9 @@ export type Database = {
           optionals: string[]
           plate_end: string | null
           price: number
+          source: string
+          source_synced_at: string | null
+          source_url: string | null
           status: string
           transmission: string
           updated_at: string
@@ -240,12 +299,14 @@ export type Database = {
           year_fab: number
           year_model: number
         }
+        ComputedFields: never
         Insert: {
           brand: string
           color?: string
           cost_price?: number
           created_at?: string
           description?: string
+          external_id?: string | null
           featured?: boolean
           fuel?: string
           id?: string
@@ -255,6 +316,9 @@ export type Database = {
           optionals?: string[]
           plate_end?: string | null
           price: number
+          source?: string
+          source_synced_at?: string | null
+          source_url?: string | null
           status?: string
           transmission?: string
           updated_at?: string
@@ -268,6 +332,7 @@ export type Database = {
           cost_price?: number
           created_at?: string
           description?: string
+          external_id?: string | null
           featured?: boolean
           fuel?: string
           id?: string
@@ -277,6 +342,9 @@ export type Database = {
           optionals?: string[]
           plate_end?: string | null
           price?: number
+          source?: string
+          source_synced_at?: string | null
+          source_url?: string | null
           status?: string
           transmission?: string
           updated_at?: string

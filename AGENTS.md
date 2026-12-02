@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Vehicle inventory sync reads the public AutoCarro stock page in a server-only module, reuses advertisement IDs for idempotent updates, preserves manual vehicles, and marks only missing synchronized vehicles as sold; scheduled callers authenticate through the managed cron helper and manual callers must pass the staff role check.

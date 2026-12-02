@@ -8,6 +8,13 @@
       "when": 1795970330618,
       "tag": "0000_init_espaco_veicoli_erp_and_pub",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796219921410,
+      "tag": "0001_add_autocarro_inventory_sync",
+      "breakpoints": true
     }
   ]
 }
