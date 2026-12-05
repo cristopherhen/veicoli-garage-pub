@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import { formatBRL, ORDER_STATUS_LABELS, PUB_CATEGORY_LABELS } from "@/lib/format";
 
 type PubItem = Tables<"pub_items">;
@@ -30,6 +31,21 @@ export function PubManager({ items, orders }: { items: PubItem[]; orders: PubOrd
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_ITEM);
+  const [orderToDelete, setOrderToDelete] = useState<PubOrder | null>(null);
+
+  const deleteOrder = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.from("pub_orders").delete().eq("id", id).select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("Não foi possível apagar o pedido. Verifique sua permissão ou atualize a página.");
+    },
+    onSuccess: () => {
+      setOrderToDelete(null);
+      toast.success("Pedido apagado.");
+      void qc.invalidateQueries({ queryKey: ["pub_orders"] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Erro ao apagar pedido."),
+  });
 
   function openNew() {
     setEditingId(null);
@@ -147,6 +163,12 @@ export function PubManager({ items, orders }: { items: PubItem[]; orders: PubOrd
                       <option value="cancelled">Cancelado</option>
                     </select>
                   </div>
+                  <div className="mt-3 flex justify-end">
+                    <Button variant="ghost" size="sm" className="text-destructive" aria-label={`Apagar pedido de ${o.customer_name}`} onClick={() => setOrderToDelete(o)} disabled={deleteOrder.isPending}>
+                      <Trash2 className="mr-1.5 h-4 w-4" />
+                      Apagar pedido
+                    </Button>
+                  </div>
                 </div>
               );
             })}
@@ -201,6 +223,24 @@ export function PubManager({ items, orders }: { items: PubItem[]; orders: PubOrd
           </table>
         </div>
       </section>
+
+      <AlertDialog open={orderToDelete !== null} onOpenChange={(isOpen) => { if (!isOpen && !deleteOrder.isPending) setOrderToDelete(null); }}>
+        <AlertDialogContent className="max-w-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apagar pedido?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O pedido de {orderToDelete?.customer_name} ({orderToDelete?.table_number}) será apagado permanentemente. Esta ação não pode ser desfeita. Lançamentos já registrados no caixa não serão excluídos.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <Button variant="outline" disabled={deleteOrder.isPending} onClick={() => setOrderToDelete(null)}>Cancelar</Button>
+            <Button variant="destructive" disabled={deleteOrder.isPending} onClick={() => { if (orderToDelete) deleteOrder.mutate(orderToDelete.id); }}>
+              <Trash2 className="mr-1.5 h-4 w-4" />
+              {deleteOrder.isPending ? "Apagando..." : "Apagar pedido"}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
