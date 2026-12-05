@@ -1,20 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Car, Wine, Wallet, Users, ShieldAlert } from "lucide-react";
+import { Car, Wine, Wallet, Trophy, ShieldAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { VehiclesManager } from "@/components/erp/VehiclesManager";
 import { PubManager } from "@/components/erp/PubManager";
-import { FinanceLeadsManager } from "@/components/erp/FinanceLeadsManager";
+import { FinanceManager } from "@/components/erp/FinanceManager";
 import { formatBRL } from "@/lib/format";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "ERP Administrativo — Espaço Veicoli & Pub" },
-      { name: "description", content: "Painel ERP do Espaço Veicoli: estoque, pub, pedidos, leads e financeiro." },
+      { name: "description", content: "Painel ERP do Espaço Veicoli: estoque, pub, pedidos e financeiro." },
       { property: "og:title", content: "ERP Administrativo — Espaço Veicoli" },
       { property: "og:description", content: "Gestão completa da concessionária e do pub." },
       { property: "og:type", content: "website" },
@@ -70,16 +70,6 @@ function AdminErpPage() {
     },
   });
 
-  const { data: leads = [] } = useQuery({
-    queryKey: ["vehicle_leads", "erp"],
-    enabled: isStaff,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("vehicle_leads").select("*").order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-  });
-
   if (loading) {
     return <div className="mx-auto max-w-7xl px-4 py-16 text-center text-muted-foreground">Verificando acesso...</div>;
   }
@@ -118,6 +108,7 @@ function AdminErpPage() {
   const availableVehicles = vehicles.filter((v) => v.status === "available");
   const stockValue = availableVehicles.reduce((sum, v) => sum + Number(v.price), 0);
   const openOrders = pubOrders.filter((o) => !["paid", "cancelled"].includes(o.status)).length;
+  const soldVehicles = vehicles.filter((v) => v.status === "sold");
   const income = transactions.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
   const expense = transactions.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount), 0);
   const netBalance = income - expense;
@@ -163,11 +154,11 @@ function AdminErpPage() {
 
         <div className="rounded-lg border border-border bg-card p-4">
           <div className="flex items-center justify-between text-xs uppercase text-muted-foreground">
-            <span>Leads Ativos</span>
-            <Users className="h-4 w-4 text-primary" />
+            <span>Veículos Vendidos</span>
+            <Trophy className="h-4 w-4 text-primary" />
           </div>
-          <p className="mt-2 font-display text-3xl font-bold">{leads.filter((l) => l.status !== "closed").length}</p>
-          <p className="text-xs text-muted-foreground">{leads.length} contatos no total</p>
+          <p className="mt-2 font-display text-3xl font-bold">{soldVehicles.length}</p>
+          <p className="text-xs text-muted-foreground">{vehicles.length} veículos no registro</p>
         </div>
       </div>
 
@@ -175,7 +166,7 @@ function AdminErpPage() {
         <TabsList>
           <TabsTrigger value="vehicles">Estoque de Veículos</TabsTrigger>
           <TabsTrigger value="pub">Pub & Pedidos</TabsTrigger>
-          <TabsTrigger value="finance">Financeiro & Leads</TabsTrigger>
+          <TabsTrigger value="finance">Financeiro</TabsTrigger>
         </TabsList>
 
         <TabsContent value="vehicles">
@@ -185,7 +176,7 @@ function AdminErpPage() {
           <PubManager items={pubItems} orders={pubOrders} />
         </TabsContent>
         <TabsContent value="finance">
-          <FinanceLeadsManager transactions={transactions} leads={leads} />
+          <FinanceManager transactions={transactions} />
         </TabsContent>
       </Tabs>
     </div>

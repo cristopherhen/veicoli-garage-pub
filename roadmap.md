@@ -5,3 +5,4 @@
 - [x] Criar sincronização segura, com atualização manual no ERP e rotina automática.
 - [x] Exibir no ERP a origem e o resultado da última atualização.
 - [x] Testar leitura dos anúncios, permissões e atualização do estoque.
+- [x] Remover a área de Leads do painel ERP, mantendo as propostas pelo WhatsApp.
