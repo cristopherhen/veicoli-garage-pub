@@ -165,7 +165,7 @@ export function SiteFooter() {
           </h3>
           <p className="flex items-center gap-2 text-muted-foreground">
             <Phone className="h-4 w-4 text-primary" />
-            (51) 3015-9468 · WhatsApp (51) 98411-0408
+            (51) 3015-9468 · WhatsApp
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Link to="/estoque" className="text-foreground underline-offset-4 hover:text-primary hover:underline">

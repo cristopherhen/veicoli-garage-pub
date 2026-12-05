@@ -265,7 +265,7 @@ function HomePage() {
             <div>
               <h3 className="font-display text-xl font-bold uppercase">Atendimento</h3>
               <p className="text-sm text-muted-foreground">
-                (51) 3015-9468 · WhatsApp Fábio: (51) 98411-0408
+                (51) 3015-9468 · WhatsApp
               </p>
             </div>
           </div>
