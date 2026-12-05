@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Car, Fuel, Gauge, Cog, Search, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Input } from "@/components/ui/input";
@@ -15,9 +14,13 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { formatBRL, formatKm, VEHICLE_STATUS_LABELS } from "@/lib/format";
+import {
+  whatsappLink,
+  vehicleWhatsAppMessage,
+  WHATSAPP_DISPLAY,
+} from "@/lib/whatsapp";
+import { WhatsAppGlyph } from "@/components/WhatsAppGlyph";
 
 export const Route = createFileRoute("/estoque")({
   head: () => ({
@@ -42,9 +45,6 @@ function EstoquePage() {
   const [query, setQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState("all");
   const [selected, setSelected] = useState<Vehicle | null>(null);
-  const [leadName, setLeadName] = useState("");
-  const [leadPhone, setLeadPhone] = useState("");
-  const [leadMessage, setLeadMessage] = useState("");
 
   const { data: vehicles = [], isLoading } = useQuery({
     queryKey: ["vehicles", "public"],
@@ -74,33 +74,6 @@ function EstoquePage() {
         .includes(q);
     });
   }, [vehicles, query, brandFilter]);
-
-  const leadMutation = useMutation({
-    mutationFn: async () => {
-      if (!selected) return;
-      if (!leadName.trim() || !leadPhone.trim()) {
-        throw new Error("Informe seu nome e telefone/WhatsApp.");
-      }
-      const { error } = await supabase.from("vehicle_leads").insert({
-        vehicle_id: selected.id,
-        vehicle_label: `${selected.brand} ${selected.model} ${selected.year_model}`,
-        customer_name: leadName.trim(),
-        phone: leadPhone.trim(),
-        message: leadMessage.trim(),
-      });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success("Interesse registrado! Nossa equipe entrará em contato.");
-      setLeadName("");
-      setLeadPhone("");
-      setLeadMessage("");
-      setSelected(null);
-    },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Erro ao enviar interesse.");
-    },
-  });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -266,52 +239,38 @@ function EstoquePage() {
                 </div>
               )}
 
-              <form
-                className="mt-2 space-y-3 border-t border-border pt-4"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  leadMutation.mutate();
-                }}
-              >
+              <div className="mt-2 space-y-3 border-t border-border pt-4">
                 <h3 className="font-display text-xl font-bold uppercase">
                   Agendar Visita ou Enviar Proposta
                 </h3>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <Label htmlFor="lead-name">Seu nome</Label>
-                    <Input
-                      id="lead-name"
-                      required
-                      value={leadName}
-                      onChange={(e) => setLeadName(e.target.value)}
-                      placeholder="Ex: João Silva"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="lead-phone">WhatsApp / Telefone</Label>
-                    <Input
-                      id="lead-phone"
-                      required
-                      value={leadPhone}
-                      onChange={(e) => setLeadPhone(e.target.value)}
-                      placeholder="(51) 99999-9999"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <Label htmlFor="lead-msg">Mensagem (opcional)</Label>
-                  <Textarea
-                    id="lead-msg"
-                    rows={2}
-                    value={leadMessage}
-                    onChange={(e) => setLeadMessage(e.target.value)}
-                    placeholder="Tenho carro na troca, quero agendar visita e conhecer o pub..."
-                  />
-                </div>
-                <Button type="submit" className="w-full" disabled={leadMutation.isPending}>
-                  {leadMutation.isPending ? "Enviando..." : "Enviar Interesse"}
+                <p className="text-sm text-muted-foreground">
+                  Fale direto com a loja no WhatsApp: a mensagem já sai com este veículo identificado.
+                </p>
+                <Button
+                  asChild
+                  className="w-full bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90"
+                >
+                  <a
+                    href={whatsappLink(
+                      vehicleWhatsAppMessage({
+                        brand: selected.brand,
+                        model: selected.model,
+                        year_model: selected.year_model,
+                        price: selected.price,
+                        formattedPrice: formatBRL(selected.price),
+                      }),
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <WhatsAppGlyph className="mr-2 h-4 w-4" />
+                    Enviar Proposta pelo WhatsApp
+                  </a>
                 </Button>
-              </form>
+                <p className="text-xs text-muted-foreground">
+                  Rua Paulo Setúbal, 36 — Porto Alegre · {WHATSAPP_DISPLAY}
+                </p>
+              </div>
             </>
           )}
         </DialogContent>

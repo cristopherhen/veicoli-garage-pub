@@ -74,6 +74,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-pub-amber: var(--pub-amber);
   --color-pub-amber-foreground: var(--pub-amber-foreground);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
 }
 
 :root {
@@ -100,6 +102,8 @@
   --ring: oklch(0.56 0.22 25);
   --pub-amber: oklch(0.75 0.14 75);
   --pub-amber-foreground: oklch(0.14 0.015 65);
+  --whatsapp: oklch(0.78 0.17 155);
+  --whatsapp-foreground: oklch(0.16 0.03 155);
   --chart-1: oklch(0.56 0.22 25);
   --chart-2: oklch(0.75 0.14 75);
   --chart-3: oklch(0.65 0.14 160);
