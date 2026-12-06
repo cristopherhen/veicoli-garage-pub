@@ -6,3 +6,4 @@
 - [x] Exibir no ERP a origem e o resultado da última atualização.
 - [x] Testar leitura dos anúncios, permissões e atualização do estoque.
 - [x] Remover a área de Leads do painel ERP, mantendo as propostas pelo WhatsApp.
+- [x] Acrescentar nota e comentários reais de cinco estrelas do Google ao final da página inicial, com autoria e data da consulta.

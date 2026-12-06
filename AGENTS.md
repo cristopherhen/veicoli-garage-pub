@@ -32,3 +32,4 @@ use the editor.
 ## Architecture
 
 - Vehicle inventory sync reads the public AutoCarro stock page in a server-only module, reuses advertisement IDs for idempotent updates, preserves manual vehicles, and marks only missing synchronized vehicles as sold; scheduled callers authenticate through the managed cron helper and manual callers must pass the staff role check.
+- Homepage Google reviews use a dated public snapshot with author attribution and source links, isolated from the shared footer; do not present this snapshot as a live or automatically refreshed feed.

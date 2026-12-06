@@ -8,6 +8,7 @@ import { formatBRL, formatKm } from "@/lib/format";
 import heroImg from "@/assets/hero-showroom-pub.jpg";
 import drinksImg from "@/assets/pub-drinks-signature.jpg";
 import foodImg from "@/assets/pub-food-garage.jpg";
+import { GoogleReviews } from "@/components/GoogleReviews";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -271,6 +272,7 @@ function HomePage() {
           </div>
         </div>
       </section>
+      <GoogleReviews />
     </div>
   );
 }
