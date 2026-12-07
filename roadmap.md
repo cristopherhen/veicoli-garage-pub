@@ -7,3 +7,4 @@
 - [x] Testar leitura dos anúncios, permissões e atualização do estoque.
 - [x] Remover a área de Leads do painel ERP, mantendo as propostas pelo WhatsApp.
 - [x] Acrescentar nota e comentários reais de cinco estrelas do Google ao final da página inicial, com autoria e data da consulta.
+- [x] Exibir uma tela de loading com o logo na primeira abertura de cada visita.

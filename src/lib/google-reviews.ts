@@ -89,10 +89,15 @@ export function fiveStarReviews(reviews: readonly GoogleReview[]) {
 }
 
 export function pickRandomReviews<T>(reviews: readonly T[], count: number): T[] {
-  const shuffled = [...reviews];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  const pool = reviews.slice();
+  const picked: T[] = [];
+  const target = Math.max(0, Math.min(count, pool.length));
+
+  while (picked.length < target) {
+    const index = Math.floor(Math.random() * pool.length);
+    const [item] = pool.splice(index, 1);
+    if (item !== undefined) picked.push(item);
   }
-  return shuffled.slice(0, Math.max(0, Math.min(count, shuffled.length)));
+
+  return picked;
 }

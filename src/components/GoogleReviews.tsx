@@ -20,9 +20,12 @@ export function GoogleReviews() {
     [],
   );
   const reviews = useMemo(
-    () => pickRandomReviews(allFiveStarReviews, 3),
-    // Re-sortilha apenas quando o visitante pede outras avaliações.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // A primeira renderização precisa ser igual no servidor e no navegador,
+    // senão o HTML hidrata com avaliações diferentes.
+    () =>
+      shuffleSeed === 0
+        ? allFiveStarReviews.slice(0, 3)
+        : pickRandomReviews(allFiveStarReviews, 3),
     [allFiveStarReviews, shuffleSeed],
   );
 
