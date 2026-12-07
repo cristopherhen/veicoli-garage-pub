@@ -1,12 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Car, Fuel, Gauge, Cog, Search, CheckCircle2 } from "lucide-react";
+import { Car, Fuel, Gauge, Cog, Search, CheckCircle2, ArrowUpDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -41,9 +48,27 @@ export const Route = createFileRoute("/estoque")({
 
 type Vehicle = Tables<"vehicles">;
 
+type SortKey =
+  | "featured"
+  | "price-desc"
+  | "price-asc"
+  | "year-desc"
+  | "year-asc"
+  | "km-asc";
+
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "featured", label: "Destaques primeiro" },
+  { value: "price-desc", label: "Mais caros" },
+  { value: "price-asc", label: "Mais baratos" },
+  { value: "year-desc", label: "Mais novos" },
+  { value: "year-asc", label: "Mais antigos" },
+  { value: "km-asc", label: "Menor quilometragem" },
+];
+
 function EstoquePage() {
   const [query, setQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState("all");
+  const [sort, setSort] = useState<SortKey>("featured");
   const [selected, setSelected] = useState<Vehicle | null>(null);
 
   const { data: vehicles = [], isLoading } = useQuery({
@@ -66,14 +91,39 @@ function EstoquePage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return vehicles.filter((v) => {
+    const result = vehicles.filter((v) => {
       if (brandFilter !== "all" && v.brand !== brandFilter) return false;
       if (!q) return true;
       return `${v.brand} ${v.model} ${v.version} ${v.color} ${v.year_model}`
         .toLowerCase()
         .includes(q);
     });
-  }, [vehicles, query, brandFilter]);
+    return [...result].sort((a, b) => {
+      switch (sort) {
+        case "price-desc":
+          return Number(b.price) - Number(a.price);
+        case "price-asc":
+          return Number(a.price) - Number(b.price);
+        case "year-desc":
+          return b.year_model - a.year_model || b.year_fab - a.year_fab;
+        case "year-asc":
+          return a.year_model - b.year_model || a.year_fab - b.year_fab;
+        case "km-asc":
+          return a.km - b.km;
+        case "featured":
+        default:
+          return 0;
+      }
+    });
+  }, [vehicles, query, brandFilter, sort]);
+
+  const hasActiveFilters = query.trim() !== "" || brandFilter !== "all" || sort !== "featured";
+
+  const clearFilters = () => {
+    setQuery("");
+    setBrandFilter("all");
+    setSort("featured");
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -115,6 +165,33 @@ function EstoquePage() {
             </Button>
           ))}
         </div>
+      </div>
+
+      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">Ordenar:</span>
+          <Select value={sort} onValueChange={(value) => setSort(value as SortKey)}>
+            <SelectTrigger className="w-56">
+              <SelectValue placeholder="Ordenar por" />
+            </SelectTrigger>
+            <SelectContent>
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {hasActiveFilters && (
+            <Button size="sm" variant="ghost" onClick={clearFilters}>
+              Limpar filtros
+            </Button>
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {filtered.length} {filtered.length === 1 ? "veículo encontrado" : "veículos encontrados"}
+        </p>
       </div>
 
       {isLoading ? (
