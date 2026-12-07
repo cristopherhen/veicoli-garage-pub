@@ -1,6 +1,7 @@
-import { ExternalLink, Star } from "lucide-react";
+import { ExternalLink, RefreshCw, Star } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { fiveStarReviews, googleBusinessReviews } from "@/lib/google-reviews";
+import { fiveStarReviews, googleBusinessReviews, pickRandomReviews } from "@/lib/google-reviews";
 
 function FiveStars() {
   return (
@@ -13,7 +14,17 @@ function FiveStars() {
 }
 
 export function GoogleReviews() {
-  const reviews = fiveStarReviews(googleBusinessReviews.reviews);
+  const [shuffleSeed, setShuffleSeed] = useState(0);
+  const allFiveStarReviews = useMemo(
+    () => fiveStarReviews(googleBusinessReviews.reviews),
+    [],
+  );
+  const reviews = useMemo(
+    () => pickRandomReviews(allFiveStarReviews, 3),
+    // Re-sortilha apenas quando o visitante pede outras avaliações.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allFiveStarReviews, shuffleSeed],
+  );
 
   return (
     <section aria-labelledby="google-reviews-heading" className="border-t border-border bg-card/50">
@@ -65,6 +76,19 @@ export function GoogleReviews() {
               </figcaption>
             </figure>
           ))}
+        </div>
+        <div className="mt-8 flex flex-col items-center gap-2">
+          <Button
+            variant="outline"
+            className="gap-2"
+            onClick={() => setShuffleSeed((seed) => seed + 1)}
+          >
+            <RefreshCw className="h-4 w-4" />
+            Ver outras avaliações
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Exibindo 3 de {allFiveStarReviews.length} avaliações 5 estrelas cadastradas
+          </p>
         </div>
         <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
           Fonte: Google Maps · Consultado em {googleBusinessReviews.checkedAt}. Trechos de avaliações 5 estrelas; a nota considera todas as avaliações.
