@@ -273,6 +273,9 @@ function HomePage() {
         </div>
       </section>
       <GoogleReviews />
+      <p className="mx-auto max-w-7xl px-4 pb-10 text-center text-sm text-muted-foreground sm:px-6">
+        Site criado por Cristopher Henrique
+      </p>
     </div>
   );
 }
