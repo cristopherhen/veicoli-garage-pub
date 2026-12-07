@@ -15,7 +15,6 @@ import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PubRouteImport } from './routes/pub'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as EstoqueIdRouteImport } from './routes/estoque.$id'
 import { Route as ApiPublicJobsSyncVehiclesRouteImport } from './routes/api/public/jobs/sync-vehicles'
 
 const IndexRoute = IndexRouteImport.update({
@@ -48,11 +47,6 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EstoqueIdRoute = EstoqueIdRouteImport.update({
-  id: '/estoque/$id',
-  path: '/estoque/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicJobsSyncVehiclesRoute =
   ApiPublicJobsSyncVehiclesRouteImport.update({
     id: '/api/public/jobs/sync-vehicles',
@@ -64,7 +58,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/estoque': typeof EstoqueRoute
-  '/estoque/$id': typeof EstoqueIdRoute
   '/login': typeof LoginRoute
   '/pub': typeof PubRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -74,7 +67,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/estoque': typeof EstoqueRoute
-  '/estoque/$id': typeof EstoqueIdRoute
   '/login': typeof LoginRoute
   '/pub': typeof PubRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -85,7 +77,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/estoque': typeof EstoqueRoute
-  '/estoque/$id': typeof EstoqueIdRoute
   '/login': typeof LoginRoute
   '/pub': typeof PubRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -97,7 +88,6 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/estoque'
-    | '/estoque/$id'
     | '/login'
     | '/pub'
     | '/reset-password'
@@ -107,7 +97,6 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/estoque'
-    | '/estoque/$id'
     | '/login'
     | '/pub'
     | '/reset-password'
@@ -117,7 +106,6 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/estoque'
-    | '/estoque/$id'
     | '/login'
     | '/pub'
     | '/reset-password'
@@ -128,7 +116,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   EstoqueRoute: typeof EstoqueRoute
-  EstoqueIdRoute: typeof EstoqueIdRoute
   LoginRoute: typeof LoginRoute
   PubRoute: typeof PubRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -156,13 +143,6 @@ declare module '@tanstack/react-router' {
       path: '/estoque'
       fullPath: '/estoque'
       preLoaderRoute: typeof EstoqueRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/estoque/$id': {
-      id: '/estoque/$id'
-      path: '/estoque/$id'
-      fullPath: '/estoque/$id'
-      preLoaderRoute: typeof EstoqueIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -200,7 +180,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   EstoqueRoute: EstoqueRoute,
-  EstoqueIdRoute: EstoqueIdRoute,
   LoginRoute: LoginRoute,
   PubRoute: PubRoute,
   ResetPasswordRoute: ResetPasswordRoute,
