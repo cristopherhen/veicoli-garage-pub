@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Car, Fuel, Gauge, Cog, Search, CheckCircle2, ArrowUpDown } from "lucide-react";
+import { Car, Fuel, Gauge, Cog, Search, ArrowUpDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Input } from "@/components/ui/input";
@@ -14,20 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import { formatBRL, formatKm, VEHICLE_STATUS_LABELS } from "@/lib/format";
-import {
-  whatsappLink,
-  vehicleWhatsAppMessage,
-  WHATSAPP_DISPLAY,
-} from "@/lib/whatsapp";
-import { WhatsAppGlyph } from "@/components/WhatsAppGlyph";
 
 export const Route = createFileRoute("/estoque")({
   head: () => ({
@@ -69,7 +56,6 @@ function EstoquePage() {
   const [query, setQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState("all");
   const [sort, setSort] = useState<SortKey>("featured");
-  const [selected, setSelected] = useState<Vehicle | null>(null);
 
   const { data: vehicles = [], isLoading } = useQuery({
     queryKey: ["vehicles", "public"],
@@ -256,8 +242,10 @@ function EstoquePage() {
                   <span className="font-display text-3xl font-bold text-primary">
                     {formatBRL(v.price)}
                   </span>
-                  <Button size="sm" onClick={() => setSelected(v)}>
-                    Detalhes & Proposta
+                  <Button asChild size="sm">
+                    <Link to="/estoque/$id" params={{ id: v.id }}>
+                      Ver detalhes
+                    </Link>
                   </Button>
                 </div>
               </div>
@@ -266,92 +254,6 @@ function EstoquePage() {
         </div>
       )}
 
-      <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
-          {selected && (
-            <>
-              <DialogHeader>
-                <DialogTitle className="font-display text-3xl uppercase">
-                  {selected.brand} {selected.model} ({selected.year_fab}/{selected.year_model})
-                </DialogTitle>
-                <DialogDescription>
-                  {selected.version} · {formatKm(selected.km)} · {selected.transmission} · {selected.fuel}
-                </DialogDescription>
-              </DialogHeader>
-
-              {selected.image_url && (
-                <img
-                  src={selected.image_url}
-                  alt={`${selected.brand} ${selected.model}`}
-                  className="aspect-[16/9] w-full rounded-md object-cover"
-                />
-              )}
-
-              <div className="flex items-baseline justify-between">
-                <span className="font-display text-3xl font-bold text-primary">
-                  {formatBRL(selected.price)}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Cor: {selected.color} {selected.plate_end ? `· Final placa ${selected.plate_end}` : ""}
-                </span>
-              </div>
-
-              {selected.description && (
-                <p className="text-sm text-muted-foreground">{selected.description}</p>
-              )}
-
-              {selected.optionals.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Opcionais
-                  </h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {selected.optionals.map((opt) => (
-                      <Badge key={opt} variant="secondary" className="gap-1 font-normal">
-                        <CheckCircle2 className="h-3 w-3 text-primary" />
-                        {opt}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-2 space-y-3 border-t border-border pt-4">
-                <h3 className="font-display text-xl font-bold uppercase">
-                  Agendar Visita ou Enviar Proposta
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Fale direto com a loja no WhatsApp: a mensagem já sai com este veículo identificado.
-                </p>
-                <Button
-                  asChild
-                  className="w-full bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90"
-                >
-                  <a
-                    href={whatsappLink(
-                      vehicleWhatsAppMessage({
-                        brand: selected.brand,
-                        model: selected.model,
-                        year_model: selected.year_model,
-                        price: selected.price,
-                        formattedPrice: formatBRL(selected.price),
-                      }),
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <WhatsAppGlyph className="mr-2 h-4 w-4" />
-                    Enviar Proposta pelo WhatsApp
-                  </a>
-                </Button>
-                <p className="text-xs text-muted-foreground">
-                  Rua Paulo Setúbal, 36 — Porto Alegre · {WHATSAPP_DISPLAY}
-                </p>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
