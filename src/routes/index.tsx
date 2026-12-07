@@ -130,7 +130,8 @@ function HomePage() {
           {featuredVehicles.map((v) => (
             <Link
               key={v.id}
-              to="/estoque"
+              to="/estoque/$id"
+              params={{ id: v.id }}
               className="group overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/60"
             >
               <div className="aspect-[4/3] overflow-hidden bg-muted">
