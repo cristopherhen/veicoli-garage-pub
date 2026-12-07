@@ -180,6 +180,11 @@ export function SiteFooter() {
           </div>
         </div>
       </div>
+      <div className="border-t border-border">
+        <p className="mx-auto max-w-7xl px-4 py-4 text-center text-sm text-muted-foreground sm:px-6">
+          Site criado por Cristopher Henrique
+        </p>
+      </div>
     </footer>
   );
 }
