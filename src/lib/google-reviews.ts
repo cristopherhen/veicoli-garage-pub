@@ -41,3 +41,12 @@ export const googleBusinessReviews = {
 export function fiveStarReviews(reviews: readonly GoogleReview[]) {
   return reviews.filter((review) => review.rating === 5);
 }
+
+export function pickRandomReviews<T>(reviews: readonly T[], count: number): T[] {
+  const shuffled = [...reviews];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, Math.max(0, Math.min(count, shuffled.length)));
+}
