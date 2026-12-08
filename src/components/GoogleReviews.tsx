@@ -20,12 +20,9 @@ export function GoogleReviews() {
     [],
   );
   const reviews = useMemo(
-    // A primeira renderização precisa ser igual no servidor e no navegador,
-    // senão o HTML hidrata com avaliações diferentes.
-    () =>
-      shuffleSeed === 0
-        ? allFiveStarReviews.slice(0, 3)
-        : pickRandomReviews(allFiveStarReviews, 3),
+    () => pickRandomReviews(allFiveStarReviews, 3),
+    // Re-sortilha apenas quando o visitante pede outras avaliações.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [allFiveStarReviews, shuffleSeed],
   );
 
@@ -89,13 +86,7 @@ export function GoogleReviews() {
             <RefreshCw className="h-4 w-4" />
             Ver outras avaliações
           </Button>
-          <p className="text-xs text-muted-foreground">
-            Exibindo 3 de {allFiveStarReviews.length} avaliações 5 estrelas cadastradas
-          </p>
         </div>
-        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
-          Fonte: Google Maps · Consultado em {googleBusinessReviews.checkedAt}. Trechos de avaliações 5 estrelas; a nota considera todas as avaliações.
-        </p>
       </div>
     </section>
   );
