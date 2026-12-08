@@ -163,7 +163,7 @@ export function SiteFooter() {
             <Link to="/pub" className="text-pub-amber underline-offset-4 hover:underline">
               Cardápio do Pub
             </Link>
-            <Link to="/admin" className="text-xs text-muted-foreground/60 underline-offset-4 hover:text-muted-foreground hover:underline">
+            <Link to="/admin" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
               Área ERP
             </Link>
           </div>
