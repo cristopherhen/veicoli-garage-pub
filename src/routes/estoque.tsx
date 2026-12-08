@@ -222,15 +222,20 @@ function EstoquePage() {
           {filtered.map((v) => (
             <article
               key={v.id}
-              className="flex flex-col overflow-hidden rounded-lg border border-border bg-card"
+              className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card"
             >
-              <div className="relative aspect-[16/10] bg-muted">
+              <button
+                type="button"
+                onClick={() => setSelected(v)}
+                aria-label={`Ver detalhes de ${v.brand} ${v.model}`}
+                className="relative block aspect-[16/10] w-full cursor-pointer overflow-hidden bg-muted p-0 text-left focus-visible:outline-2 focus-visible:outline-primary"
+              >
                 {v.image_url ? (
                   <img
                     src={v.image_url}
                     alt={`${v.brand} ${v.model}`}
                     loading="lazy"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center text-muted-foreground">
@@ -243,7 +248,7 @@ function EstoquePage() {
                 >
                   {VEHICLE_STATUS_LABELS[v.status] ?? v.status}
                 </Badge>
-              </div>
+              </button>
 
               <div className="flex flex-1 flex-col p-5">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
