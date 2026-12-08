@@ -203,9 +203,14 @@ function LoginPage() {
 
             <div className="mt-4 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
               {mode === "signin" ? (
+                <>
                 <button type="button" className="hover:text-foreground" onClick={() => setMode("forgot")}>
                   Esqueci minha senha
                 </button>
+                <Button type="button" variant="link" className="h-auto p-0 text-xs" onClick={() => setMode("signup")}>
+                  Criar conta
+                </Button>
+                </>
               ) : (
                 <button type="button" className="hover:text-foreground" onClick={() => setMode("signin")}>
                   Já tenho conta — Entrar

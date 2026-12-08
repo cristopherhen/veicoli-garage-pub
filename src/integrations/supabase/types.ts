@@ -359,6 +359,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_erp_administrator: { Args: { _email: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -367,6 +368,15 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      list_erp_administrators: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          granted_at: string
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "staff" | "user"

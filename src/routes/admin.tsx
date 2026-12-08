@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { VehiclesManager } from "@/components/erp/VehiclesManager";
 import { PubManager } from "@/components/erp/PubManager";
 import { FinanceManager } from "@/components/erp/FinanceManager";
+import { AdministratorsManager } from "@/components/erp/AdministratorsManager";
 import { formatBRL } from "@/lib/format";
 
 export const Route = createFileRoute("/admin")({
@@ -25,7 +26,8 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminErpPage() {
-  const { user, isStaff, loading } = useAuth();
+  const { user, isStaff, roles, loading } = useAuth();
+  const isAdmin = roles.includes("admin");
 
   const { data: vehicles = [] } = useQuery({
     queryKey: ["vehicles", "erp"],
@@ -163,10 +165,11 @@ function AdminErpPage() {
       </div>
 
       <Tabs defaultValue="vehicles" className="space-y-6">
-        <TabsList>
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 sm:w-auto">
           <TabsTrigger value="vehicles">Estoque de Veículos</TabsTrigger>
           <TabsTrigger value="pub">Pub & Pedidos</TabsTrigger>
           <TabsTrigger value="finance">Financeiro</TabsTrigger>
+          {isAdmin && <TabsTrigger value="administrators">Administradores</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="vehicles">
@@ -178,6 +181,7 @@ function AdminErpPage() {
         <TabsContent value="finance">
           <FinanceManager transactions={transactions} />
         </TabsContent>
+        {isAdmin && <TabsContent value="administrators"><AdministratorsManager currentUserId={user.id} /></TabsContent>}
       </Tabs>
     </div>
   );

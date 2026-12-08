@@ -33,3 +33,4 @@ use the editor.
 
 - Vehicle inventory sync reads the public AutoCarro stock page in a server-only module, reuses advertisement IDs for idempotent updates, preserves manual vehicles, and marks only missing synchronized vehicles as sold; scheduled callers authenticate through the managed cron helper and manual callers must pass the staff role check.
 - Homepage Google reviews use a dated public snapshot with author attribution and source links, isolated from the shared footer; do not present this snapshot as a live or automatically refreshed feed.
+- ERP administrator management uses authenticated server functions and database functions that independently check the caller's admin role; only existing, email-confirmed, unblocked accounts can be promoted, with serialized idempotent grants, so staff cannot escalate privileges and passwords are never shared.
