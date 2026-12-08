@@ -9,7 +9,6 @@ const NAV_LINKS = [
   { to: "/" as const, label: "Início" },
   { to: "/estoque" as const, label: "Estoque" },
   { to: "/pub" as const, label: "Pub & Cardápio" },
-  { to: "/admin" as const, label: "ERP Admin" },
 ];
 
 export function SiteHeader() {
@@ -50,7 +49,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          {user ? (
+          {user && (
             <>
               <Button asChild size="sm" variant="secondary">
                 <Link to="/admin">
@@ -62,10 +61,6 @@ export function SiteHeader() {
                 <LogOut className="h-4 w-4" />
               </Button>
             </>
-          ) : (
-            <Button asChild size="sm" variant="outline">
-              <Link to="/login">Entrar no ERP</Link>
-            </Button>
           )}
         </div>
 
@@ -97,7 +92,7 @@ export function SiteHeader() {
               </Link>
             ))}
             <div className="mt-2 border-t border-border pt-2">
-              {user ? (
+              {user && (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -109,12 +104,6 @@ export function SiteHeader() {
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   Sair
-                </Button>
-              ) : (
-                <Button asChild size="sm" variant="outline" className="w-full">
-                  <Link to="/login" onClick={() => setOpen(false)}>
-                    Entrar no ERP
-                  </Link>
                 </Button>
               )}
             </div>
@@ -174,7 +163,7 @@ export function SiteFooter() {
             <Link to="/pub" className="text-pub-amber underline-offset-4 hover:underline">
               Cardápio do Pub
             </Link>
-            <Link to="/admin" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            <Link to="/admin" className="text-xs text-muted-foreground/60 underline-offset-4 hover:text-muted-foreground hover:underline">
               Área ERP
             </Link>
           </div>
