@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Car, Fuel, Gauge, Cog, Search, CheckCircle2, ArrowUpDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -22,12 +23,9 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { formatBRL, formatKm, VEHICLE_STATUS_LABELS } from "@/lib/format";
-import {
-  whatsappLink,
-  vehicleWhatsAppMessage,
-  WHATSAPP_DISPLAY,
-} from "@/lib/whatsapp";
+import { whatsappLink, vehicleWhatsAppMessage, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 import { WhatsAppGlyph } from "@/components/WhatsAppGlyph";
+import { getVehiclePhotos } from "@/lib/vehicle-photos.functions";
 
 export const Route = createFileRoute("/estoque")({
   head: () => ({
@@ -35,7 +33,8 @@ export const Route = createFileRoute("/estoque")({
       { title: "Estoque de Veículos — Espaço Veicoli Porto Alegre" },
       {
         name: "description",
-        content: "Confira o estoque atualizado de veículos seminovos e clássicos do Espaço Veicoli na Rua Paulo Setúbal, 36.",
+        content:
+          "Confira o estoque atualizado de veículos seminovos e clássicos do Espaço Veicoli na Rua Paulo Setúbal, 36.",
       },
       { property: "og:title", content: "Estoque de Veículos — Espaço Veicoli" },
       { property: "og:description", content: "Veículos revisados e selecionados em Porto Alegre." },
@@ -48,13 +47,7 @@ export const Route = createFileRoute("/estoque")({
 
 type Vehicle = Tables<"vehicles">;
 
-type SortKey =
-  | "featured"
-  | "price-desc"
-  | "price-asc"
-  | "year-desc"
-  | "year-asc"
-  | "km-asc";
+type SortKey = "featured" | "price-desc" | "price-asc" | "year-desc" | "year-asc" | "km-asc";
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "featured", label: "Destaques primeiro" },
@@ -70,6 +63,30 @@ function EstoquePage() {
   const [brandFilter, setBrandFilter] = useState("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [selected, setSelected] = useState<Vehicle | null>(null);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const fetchVehiclePhotos = useServerFn(getVehiclePhotos);
+
+  // Fotos da galeria do anúncio no AutoCarro. A listagem só traz a capa;
+  // as demais fotos são buscadas na página do anúncio quando o pop-up abre.
+  const { data: galleryPhotos = [], isFetching: photosLoading } = useQuery({
+    queryKey: ["vehicle-photos", selected?.source_url ?? null],
+    queryFn: async () => {
+      if (!selected?.source_url) return [];
+      const result = await fetchVehiclePhotos({ data: { sourceUrl: selected.source_url } });
+      return result.photos;
+    },
+    enabled: !!selected?.source_url,
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+
+  const displayPhotos =
+    galleryPhotos.length > 0 ? galleryPhotos : selected?.image_url ? [selected.image_url] : [];
+  const activePhoto = displayPhotos[Math.min(photoIndex, displayPhotos.length - 1)];
+
+  useEffect(() => {
+    setPhotoIndex(0);
+  }, [selected?.id]);
 
   const { data: vehicles = [], isLoading } = useQuery({
     queryKey: ["vehicles", "public"],
@@ -275,16 +292,56 @@ function EstoquePage() {
                   {selected.brand} {selected.model} ({selected.year_fab}/{selected.year_model})
                 </DialogTitle>
                 <DialogDescription>
-                  {selected.version} · {formatKm(selected.km)} · {selected.transmission} · {selected.fuel}
+                  {selected.version} · {formatKm(selected.km)} · {selected.transmission} ·{" "}
+                  {selected.fuel}
                 </DialogDescription>
               </DialogHeader>
 
-              {selected.image_url && (
-                <img
-                  src={selected.image_url}
-                  alt={`${selected.brand} ${selected.model}`}
-                  className="aspect-[16/9] w-full rounded-md object-cover"
-                />
+              {activePhoto && (
+                <div>
+                  <div className="relative">
+                    <img
+                      src={activePhoto}
+                      alt={`${selected.brand} ${selected.model}`}
+                      className="aspect-[16/9] w-full rounded-md object-cover"
+                    />
+                    {displayPhotos.length > 1 && (
+                      <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white">
+                        Foto {Math.min(photoIndex, displayPhotos.length - 1) + 1} de{" "}
+                        {displayPhotos.length}
+                      </span>
+                    )}
+                  </div>
+                  {displayPhotos.length > 1 && (
+                    <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                      {displayPhotos.map((photo, index) => (
+                        <button
+                          key={photo}
+                          type="button"
+                          onClick={() => setPhotoIndex(index)}
+                          aria-label={`Ver foto ${index + 1}`}
+                          className={`h-16 w-24 shrink-0 overflow-hidden rounded-md border-2 transition ${
+                            index === Math.min(photoIndex, displayPhotos.length - 1)
+                              ? "border-primary"
+                              : "border-transparent opacity-70 hover:opacity-100"
+                          }`}
+                        >
+                          <img
+                            src={photo}
+                            alt={`${selected.brand} ${selected.model} — foto ${index + 1}`}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {photosLoading && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Carregando as outras fotos...
+                    </p>
+                  )}
+                </div>
               )}
 
               <div className="flex items-baseline justify-between">
@@ -292,7 +349,8 @@ function EstoquePage() {
                   {formatBRL(selected.price)}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  Cor: {selected.color} {selected.plate_end ? `· Final placa ${selected.plate_end}` : ""}
+                  Cor: {selected.color}{" "}
+                  {selected.plate_end ? `· Final placa ${selected.plate_end}` : ""}
                 </span>
               </div>
 
@@ -321,7 +379,8 @@ function EstoquePage() {
                   Agendar Visita ou Enviar Proposta
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Fale direto com a loja no WhatsApp: a mensagem já sai com este veículo identificado.
+                  Fale direto com a loja no WhatsApp: a mensagem já sai com este veículo
+                  identificado.
                 </p>
                 <Button
                   asChild
